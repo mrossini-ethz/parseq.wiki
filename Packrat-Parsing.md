@@ -42,7 +42,7 @@ It is conceivable to make this check at compile time to eliminate the overhead.
 It is unclear to me how frequent cases occur (in real world examples) where exponential time is required.
 I am also unsure as to whether these cases could be avoided by changing the parsing expression grammar.
 
-I have made an example which appears to require exponential time.
+I have made an [example](https://github.com/mrossini-ethz/parseq/wiki/Packrat-parsing:-Exponential-time-example) which appears to require exponential time.
 Packrat parsing reduces the number of processing steps significantly.
 However, I am still unsure whether it is really worth it.
 
