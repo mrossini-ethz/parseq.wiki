@@ -1,22 +1,22 @@
 # Packrat parsing
 
 ## About packrat parsing
-Parseq is implemented as a backtracking recursive descent parsers.
+Parseq is implemented as a backtracking recursive descent parser.
 In the worst case, this kind of parser requires exponential execution time.
-Packrat parsing is a method which guarantees linear execution time for a backtracking recursive decent parser.
-It was introduced together with parsing expression grammars (PEG) by [Bryan Ford](http://bford.info/packrat/) in 2002.
+Packrat parsing is a method which guarantees linear execution time and a backtracking recursive decent parser can be adapted to use this method.
+Packrat parsing was introduced together with parsing expression grammars (PEG) by [Bryan Ford](http://bford.info/packrat/) in 2002.
 
-To enable packrat parsing in a backtracking recursive descent parser, immediate parsing results have to be memoized.
-This means that each time an parsing expression (PE) is evaluated at a given position in the sequence, the position and the result are stored in a table.
-If (later on) the same expression is again about to be evaluated at the same position, the previous result is recalled instead of actually evaluating the PE.
-The obvious drawback is, that the parser has to store data during parsing.
+To enable packrat parsing in a backtracking recursive descent parser, memoization has to be performed.
+This means that when a parsing expression (PE) is evaluated at a given position in the sequence, the position and the result are stored (memoized).
+If (later on) the same PE is again about to be evaluated at the same position, the previous result is recalled instead of actually evaluating the PE.
+The obvious drawback is that the parser has to store data during parsing.
 This amount of data is proporitional to the length of the input sequence.
 
-There are other challenges:
+Apart from increased memory consumption, there are other challenges:
 
-* The parsing result may be a large tree or other structure.
+* The parsing result that is stored may be a large tree or other structure.
 * The parsing result should be copied for storage (unless the code is fully functional).
-* Side effects of parsing expressions will break.
+* Side effects of parsing expressions will break because the parsing code will only be executed once.
 
 ## Parseq as a packrat parser
 Parseq is not ideally suited for packrat parsing for the following reasons:
@@ -26,26 +26,22 @@ Parseq is not ideally suited for packrat parsing for the following reasons:
 * Variables declared with (:external ...) may also affect the result of the expression, therefore these variables must be part of the memoization key too.
 * Processing options allow parsing to be non-functional. Memoization would break the operation of the parser in this case.
 
-The first three items mean that the storage key is a compound object that potentially contains a lot of data. Key lookup (which must be done each time a call to a parsing expression is made) requires the comparison of keys. With the key being a compound object, the comparison between keys may be just as expensive as evaluating the parsing expression instead.
+The first three items mean that the storage key may be a compound object that potentially contains a lot of data. Key lookup (which must be done each time a call to a parsing expression is made) requires the comparison of keys. With the key being a compound object, the comparison between keys may be just as expensive as evaluating the parsing expression instead.
 
 ## Implementation
-An experimental version of parseq with *optional* packrat parsing actually exists.
-It was not at all difficult to make the necessary changes.
-Because of the above reasons the feature was not yet released.
+Packrat is implemented in parseq as an option. Furthermore, it is activated for individual parsing expressions instead of all at once. It has been [shown](https://www.mercurylang.org/documentation/papers/packrat.pdf) that memoizing all PE will make the performance worse (at least for the java grammar).
 
-Keeping packrat parsing optional may be the way to go.
-The problem at the moment with the current implementation is that there is a small overhead, even if packrat parsing is disabled.
-This is because the option is run-time checked.
-It is conceivable to make this check at compile time to eliminate the overhead.
+With this kind of implementation, the disadvantages can be avoided mostly.
+Because the PE are compiled, there is not even an overhead when packrat parsing is disabled.
 
-## Cases that lead to exponential processing time
-It is unclear to me how frequent cases occur (in real world examples) where exponential time is required.
-I am also unsure as to whether these cases could be avoided by changing the parsing expression grammar.
+## Should you use packrat parsing?
+It is my humble opinion that you should not. Exponential time may seem frightening but I believe that most real world grammars do have this problem. If a situation with exponential time occurs, I am quite confident that the grammar can be tweaked in such a way that the problem disappears.
 
-I have made an [example](https://github.com/mrossini-ethz/parseq/wiki/Packrat-parsing:-Exponential-time-example) which appears to require exponential time.
+Feel free to decide against this advice.
+
+### Cases that lead to exponential processing time
+I made an [example](https://github.com/mrossini-ethz/parseq/wiki/Packrat-parsing:-Exponential-time-example) which appears to require exponential time.
 Packrat parsing reduces the number of processing steps significantly.
-However, I am still unsure whether it is really worth it.
+However, there is another (equivalent) grammar that is even more efficient (without packrat parsing).
 
-## Feedback
-Please feel free to contact me about the feature.
-If you want it released, you may be given a load of work to verify the implementation correctness and to benchmark it.
+The same example can be found in the `exponential.lisp` [example](https://github.com/mrossini-ethz/parseq/blob/master/examples/exponential.lisp).
