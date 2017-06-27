@@ -1,4 +1,3 @@
-# Packrat parsing: Exponential time example
 The following parsing expression grammar appears to require exponential time:
 ```
 
