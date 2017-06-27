@@ -1,5 +1,3 @@
-# Packrat parsing
-
 ## About packrat parsing
 Parseq is implemented as a backtracking recursive descent parser.
 In the worst case, this kind of parser requires exponential execution time.
