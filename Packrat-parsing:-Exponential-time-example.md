@@ -1,16 +1,17 @@
 # Packrat parsing: Exponential time example
 The following parsing expression grammar appears to require exponential time:
 ```
-(defrule a () "a")
-(defrule b () (or (and a "b") a))
-(defrule c () (or (and b "c") b))
-(defrule d () (or (and c "d") c))
-(defrule e () (or (and d "e") d))
-(defrule f () (or (and e "f") e))
-(defrule g () (or (and f "g") f))
-(defrule h () (or (and g "h") g))
-(defrule i () (or (and h "i") h))
-(defrule j () (or (and i "j") i))
+
+(defrule a () "a" (:packrat t))
+(defrule b () (or (and a "b") a) (:packrat t))
+(defrule c () (or (and b "c") b) (:packrat t))
+(defrule d () (or (and c "d") c) (:packrat t))
+(defrule e () (or (and d "e") d) (:packrat t))
+(defrule f () (or (and e "f") e) (:packrat t))
+(defrule g () (or (and f "g") f) (:packrat t))
+(defrule h () (or (and g "h") g) (:packrat t))
+(defrule i () (or (and h "i") h) (:packrat t))
+(defrule j () (or (and i "j") i) (:packrat t))
 
 (trace-rule 'j :recursive t)
 (parseq 'j "a")
@@ -61,7 +62,7 @@ With packrat parsing, the trace is
 It can be seen by the shape of the output, that the processing time is linear. Note that the output has a lenght of 38 lines.
 
 ## Without packrat parsing
-If packrat parsing is turned of, the output is
+If packrat parsing is turned of with `(:packrat nil)`, the output is
 ```
 1: J 0?
  2: I 0?
@@ -2114,7 +2115,13 @@ That's 2046 lines of output. It is clear that this does not represent linear tim
 
 ## Conclusion (?)
 The comparison may make it seem obvious that packrat parsing is superior.
-However, the parsing expression grammar could be (I think) reduced to
+However ...
+
+## Alternatives
+Here are a few alternatives to the above:
+
+### Alternative 1
+The parsing expression grammar can be reduced to
 ```
 (defrule abcdefghij () (and "a" (? "b") (? "c") (? "d") (? "e") (? "f") (? "g") (? "h") (? "i") (? "j")))
 ```
@@ -2160,4 +2167,89 @@ The result (with or without packrat parsing) is
  2: J 1-1 -> NIL
 1: ABCDEFGHIJ 0-1 -> ("a" NIL NIL NIL NIL NIL NIL NIL NIL NIL)
 ```
-(22 lines)
+That's only 22 lines.
+
+### Alternative 2
+Let's try something else: What if only half of the original parsing expressions use packrat parsing?
+```
+(defrule a () "a" (:packrat t))
+(defrule b () (or (and a "b") a) (:packrat nil))
+(defrule c () (or (and b "c") b) (:packrat t))
+(defrule d () (or (and c "d") c) (:packrat nil))
+(defrule e () (or (and d "e") d) (:packrat t))
+(defrule f () (or (and e "f") e) (:packrat nil))
+(defrule g () (or (and f "g") f) (:packrat t))
+(defrule h () (or (and g "h") g) (:packrat nil))
+(defrule i () (or (and h "i") h) (:packrat t))
+(defrule j () (or (and i "j") i) (:packrat nil))
+
+(trace-rule 'j :recursive t)
+(parseq 'j "a")
+```
+In this case, the tracing output (surprisingly) is
+```
+1: J 0?
+ 2: I 0?
+  3: H 0?
+   4: G 0?
+    5: F 0?
+     6: E 0?
+      7: D 0?
+       8: C 0?
+        9: B 0?
+         10: A 0?
+         10: A 0-1 -> "a"
+         10: A 0?
+         10: A 0-1 -> "a" (memoized)
+        9: B 0-1 -> "a"
+        9: B 0?
+         10: A 0?
+         10: A 0-1 -> "a" (memoized)
+         10: A 0?
+         10: A 0-1 -> "a" (memoized)
+        9: B 0-1 -> "a"
+       8: C 0-1 -> "a"
+       8: C 0?
+       8: C 0-1 -> "a" (memoized)
+      7: D 0-1 -> "a"
+      7: D 0?
+       8: C 0?
+       8: C 0-1 -> "a" (memoized)
+       8: C 0?
+       8: C 0-1 -> "a" (memoized)
+      7: D 0-1 -> "a"
+     6: E 0-1 -> "a"
+     6: E 0?
+     6: E 0-1 -> "a" (memoized)
+    5: F 0-1 -> "a"
+    5: F 0?
+     6: E 0?
+     6: E 0-1 -> "a" (memoized)
+     6: E 0?
+     6: E 0-1 -> "a" (memoized)
+    5: F 0-1 -> "a"
+   4: G 0-1 -> "a"
+   4: G 0?
+   4: G 0-1 -> "a" (memoized)
+  3: H 0-1 -> "a"
+  3: H 0?
+   4: G 0?
+   4: G 0-1 -> "a" (memoized)
+   4: G 0?
+   4: G 0-1 -> "a" (memoized)
+  3: H 0-1 -> "a"
+ 2: I 0-1 -> "a"
+ 2: I 0?
+ 2: I 0-1 -> "a" (memoized)
+1: J 0-1 -> "a"
+```
+These are only 54 lines. This example shows that it is not too bad if only part of the grammar expressions are memoized.
+
+### Exercise
+What happens if ...
+
+* only the nonterminal `a` is memozied?
+* only the nonterminal `j` is memoized?
+
+## Conclusion
+Instead of turning packrat parsing for every rule, try experimenting with your grammar first.
