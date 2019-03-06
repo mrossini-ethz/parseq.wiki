@@ -1,6 +1,6 @@
 ## About packrat parsing
 Parseq is implemented as a backtracking recursive descent parser.
-In the worst case, this kind of parser requires exponential execution time.
+In the worst case, this kind of parser requires exponential execution time (see for example [here](https://swtch.com/~rsc/regexp/regexp1.html)).
 Packrat parsing is a method which guarantees linear execution time and a backtracking recursive decent parser can be adapted to use this method.
 Packrat parsing was introduced together with parsing expression grammars (PEG) by [Bryan Ford](http://bford.info/packrat/) in 2002.
 
@@ -33,7 +33,7 @@ With this kind of implementation, the disadvantages can be avoided mostly.
 Because the PE are compiled, there is not even an overhead when packrat parsing is disabled.
 
 ## Should you use packrat parsing?
-It is my humble opinion that you should not. Exponential time may seem frightening but I believe that most real world grammars do have this problem. If a situation with exponential time occurs, I am quite confident that the grammar can be tweaked in such a way that the problem disappears.
+It is my humble opinion that you should not. Exponential time may seem frightening but I believe that most real world grammars do _not_ have this problem. If a situation with exponential time occurs, I am quite confident that the grammar can be tweaked in such a way that the problem disappears.
 
 Feel free to decide against this advice.
 
